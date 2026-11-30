@@ -200,7 +200,14 @@
     opts.forEach(([v, l]) => f.appendChild(h('option', { value: v }, l)));
     msg(''); load();
   }
-  function enter() { $('login').hidden = true; $('app').hidden = false; setTab('applications'); refreshBadge(); }
+  function enter() {
+    $('login').hidden = true; $('app').hidden = false; setTab('applications'); refreshBadge();
+    // the private admin address is only given to a confirmed administrator
+    fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ action: 'me' }) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { const a = $('mainAdmin'); if (a && j && /^\/[A-Za-z0-9\-_]+$/.test(j.path || '')) { a.href = j.path; a.hidden = false; } })
+      .catch(() => {});
+  }
   document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   $('filter').addEventListener('change', load);
   $('signout').addEventListener('click', signOut);

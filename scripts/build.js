@@ -48,11 +48,16 @@ const partnerAdminJs = emitAsset('partner-admin.js');
 const partnerApplyJs = emitAsset('partner-apply.js');
 const partnersCss = emitAsset('partners.css');
 const authJs = emitAsset('auth.js');
+const adminNavJs = emitAsset('admin-nav.js');
 const freeProxyJs = emitAsset('free-proxies.js');
 const freeProxyCss = emitAsset('free-proxies.css');
 for (const f of fs.readdirSync(path.join(src, 'static'))) {
   fs.copyFileSync(path.join(src, 'static', f), path.join(dist, f));
 }
+
+// ---------- private admin address ----------
+// Set ADMIN_PATH in Vercel (or adminPath in site.config.json). The page is NOT published at /admin, so /admin shows the 404 page.
+const ADMIN_PATH = (() => { const p = String(env.ADMIN_PATH || cfg.adminPath || '').trim(); return /^\/[A-Za-z0-9\-_]{1,80}$/.test(p) ? p : '/admin'; })();
 
 // ---------- content ----------
 const P = cfg.pricing;
@@ -191,7 +196,7 @@ ${bare ? '' : header}
 ${main}
 </main>
 ${bare ? '' : footer}
-<script src="${jsUrl}" defer></script>${scripts.map((u) => `\n<script src="${u}" defer></script>`).join('')}
+<script src="${jsUrl}" defer></script>${(bare ? scripts : [...new Set(['/vs-config.js', adminNavJs, ...scripts])]).map((u) => `\n<script src="${u}" defer></script>`).join('')}
 </body>
 </html>
 `;
@@ -571,7 +576,7 @@ if (adminKey && partnerSbUrl && backendLive) {
 <button class="pa-nav" data-tab="partners" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5a5 5 0 014.5 5"/></svg>Partners</button>
 <button class="pa-nav" data-tab="commissions" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.4-2.6-1.2M12 6.5V8m0 8v1.5"/></svg>Commissions</button>
 <button class="pa-nav" data-tab="payouts" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg>Payouts</button>
-<div class="pa-side-foot"><a href="/admin">Main admin</a><a href="/partners-program">View public page</a><button class="pa-btn sm" id="signout" type="button">Sign out</button></div>
+<div class="pa-side-foot"><a id="mainAdmin" href="/" hidden>Main admin</a><a href="/partners-program">View public page</a><button class="pa-btn sm" id="signout" type="button">Sign out</button></div>
 </aside>
 <main class="pa-main">
 <header class="pa-top"><div><h1 id="pa-title">Applications</h1><p id="pa-sub"></p></div><div class="pa-tools"><select id="filter" aria-label="Filter"></select></div></header>
@@ -875,11 +880,11 @@ page({ file: 'account.html', title: 'Your account | ' + cfg.name, desc: 'Your Ve
 </section>
 
 </div></div></div></section>` });
-page({ file: 'admin.html', title: 'Admin | ' + cfg.name, desc: 'Administration.', canonicalPath: '/admin', index: false, bare: true, scripts: [...authScripts, adminJs], styles: [adminCss], pageId: 'admin', main: '<div id="adminRoot" class="adm-root"><p class="adm-boot">Loading…</p></div>' });
+page({ file: ADMIN_PATH.slice(1) + '.html', title: 'Admin | ' + cfg.name, desc: 'Administration.', canonicalPath: ADMIN_PATH, index: false, bare: true, scripts: [...authScripts, adminJs], styles: [adminCss], pageId: 'admin', main: '<div id="adminRoot" class="adm-root"><p class="adm-boot">Loading…</p></div>' });
 
 // ---------- robots + sitemap ----------
 fs.writeFileSync(path.join(dist, 'robots.txt'), isProd
-  ? `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /login\nDisallow: /signup\nDisallow: /forgot\nDisallow: /reset-password\nDisallow: /account\nDisallow: /partner$\nDisallow: /partner/\nDisallow: /partner-admin\nDisallow: /r/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+  ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /login\nDisallow: /signup\nDisallow: /forgot\nDisallow: /reset-password\nDisallow: /account\nDisallow: /partner$\nDisallow: /partner/\nDisallow: /partner-admin\nDisallow: /r/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
   : 'User-agent: *\nDisallow: /\n');
 const today = new Date().toISOString().slice(0, 10);
 const urls = ['/', '/features', '/product-preview', '/how-it-works', '/use-cases', '/pricing', '/faq', '/docs', '/system-requirements', '/security', '/acceptable-use', '/about', '/antidetect-browser', '/multi-profile-management', '/free-proxy-list', '/partners-program', '/download', '/blog', ...Array.from({ length: blogPageCount - 1 }, (_, i) => blogPath(i + 2)), ...posts.map((p) => '/blog/' + p.slug), '/terms', '/privacy', '/eula'];

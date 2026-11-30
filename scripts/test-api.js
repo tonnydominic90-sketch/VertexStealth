@@ -62,7 +62,7 @@ const call = async (handler, body, token = 'tok-a1', method = 'POST', headers = 
   assert.strictEqual((await call(admin, { action: 'me' }, 'tok-u1')).status, 403, 'non-admin -> 403');
   assert.strictEqual((await call(admin, { action: 'nope' })).status, 400);
   assert.strictEqual((await call(admin, { action: 'me' }, 'tok-a1', 'GET')).status, 405);
-  r = await call(admin, { action: 'me' }); assert.strictEqual(r.data.email, 'boss@x.com');
+  r = await call(admin, { action: 'me' }); assert.strictEqual(r.data.email, 'boss@x.com'); assert.ok(/^\/[A-Za-z0-9\-_]+$/.test(r.data.path) && r.data.path !== '/admin', 'me returns the private admin path');
   console.log('auth gate OK');
 
   r = await call(admin, { action: 'overview' }); assert.strictEqual(r.status, 200, JSON.stringify(r.data));

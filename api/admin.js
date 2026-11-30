@@ -53,7 +53,7 @@ const top = (map, n = 10) => Object.entries(map).sort((a, b) => b[1] - a[1]).sli
 const bump = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
 
 const ACTIONS = {
-  async me(_b, admin) { return { email: admin.email, id: admin.id }; },
+  async me(_b, admin) { return { email: admin.email, id: admin.id, path: C.ADMIN_PATH() }; },
 
   async overview() {
     const users = await loadUsers();

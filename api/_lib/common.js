@@ -1,11 +1,16 @@
 'use strict';
 const crypto = require('crypto');
 const MAP = require('./schema-map.json');
+const SITE_CFG = require('../../site.config.json');
 
 const env = (k, d = '') => (process.env[k] || d).trim();
 const SB = () => env('SUPABASE_URL', 'https://jtvjvogreelngfdseqee.supabase.co').replace(/\/$/, '');
 const SERVICE = () => env('SUPABASE_SERVICE_ROLE_KEY');
 const SITE = () => env('SITE_URL', 'https://www.vertexstealth.top').replace(/\/$/, '');
+
+// Secret address of the admin panel. Set ADMIN_PATH in Vercel to override site.config.json (must match at build time).
+const cleanPath = (p) => { p = String(p || '').trim(); return /^\/[A-Za-z0-9\-_]{1,80}$/.test(p) ? p : ''; };
+const ADMIN_PATH = () => cleanPath(process.env.ADMIN_PATH) || cleanPath(SITE_CFG.adminPath) || '/admin';
 
 class HttpError extends Error { constructor(status, message, extra) { super(message); this.status = status; if (extra) Object.assign(this, extra); } }
 
@@ -109,4 +114,4 @@ async function rateLimit(req, scope, max, windowSeconds) {
   if (allowed === false) throw new HttpError(429, 'Too many requests. Please wait a minute and try again.', { retryAfter: windowSeconds });
 }
 
-module.exports = { clientIp, rateLimit, MAP, env, SB, SERVICE, SITE, HttpError, send, readBody, sb, gotrueAdmin, userFromToken, bearer, requireAdmin, listAllAuthUsers, isBannedNow, isPaid, audit, b64u, fromB64u, unsubToken, unsubLink };
+module.exports = { ADMIN_PATH, clientIp, rateLimit, MAP, env, SB, SERVICE, SITE, HttpError, send, readBody, sb, gotrueAdmin, userFromToken, bearer, requireAdmin, listAllAuthUsers, isBannedNow, isPaid, audit, b64u, fromB64u, unsubToken, unsubLink };

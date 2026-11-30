@@ -24,7 +24,7 @@
   function fdate(d) { return d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '-'; }
 
   async function api(action, body) {
-    var s = await VS.session(); if (!s) { location.replace('/login?next=/admin'); throw new Error('Signed out'); }
+    var s = await VS.session(); if (!s) { location.replace('/login?next=' + encodeURIComponent(location.pathname)); throw new Error('Signed out'); }
     var r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(Object.assign({ action: action }, body || {})) });
     var d = await r.json().catch(function () { return {}; });
     if (!r.ok) { var e = new Error(d.error || ('Request failed (' + r.status + ')')); e.status = r.status; throw e; }
@@ -358,8 +358,8 @@
   // ---- boot ----
   (async function () {
     if (!VS || !VS.configured()) { root.textContent = 'Accounts are not configured on this site yet.'; return; }
-    var s = await VS.session(); if (!s) { location.replace('/login?next=/admin'); return; }
+    var s = await VS.session(); if (!s) { location.replace('/login?next=' + encodeURIComponent(location.pathname)); return; }
     try { var me = await api('me'); shell(me); render(); }
-    catch (e) { clear(root); root.appendChild(h('div', { class: 'adm-denied' }, h('h1', { text: e.status === 403 ? 'Not authorised' : 'Could not open the admin panel' }), h('p', { text: e.message }), h('a', { href: '/', text: 'Back to the website' }))); }
+    catch (e) { clear(root); root.appendChild(h('div', { class: 'adm-denied' }, h('h1', { text: e.status === 403 ? 'Page not found' : 'Could not open this page' }), h('p', { text: e.status === 403 ? 'This page is not here. The link may be old or mistyped.' : e.message }), h('a', { href: '/', text: 'Back to the website' }))); }
   })();
 })();

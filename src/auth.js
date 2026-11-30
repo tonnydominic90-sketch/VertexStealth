@@ -126,6 +126,33 @@
       busy(false, id);
     });
   }
+  // After signing in: administrators choose between the admin panel and the public website, everyone else goes on as before.
+  async function afterLogin(user) {
+    await claimReferral(user);
+    var info = { admin: false, path: '' };
+    try { if (window.VSAdmin) info = await window.VSAdmin.check(true); } catch (e) {}
+    if (!info.admin || !info.path) { location.replace(nextUrl()); return; }
+    var asked = new URLSearchParams(location.search).get('next') || '';
+    if (asked === info.path) { location.replace(info.path); return; }
+    showAdminChoice(user, info.path);
+  }
+  function showAdminChoice(user, adminPath) {
+    var f = $('authForm'), card = f && f.closest ? f.closest('.auth-card') : null;
+    if (!card) { location.replace(adminPath); return; }
+    Array.prototype.slice.call(card.children).forEach(function (c) { if (c.id !== 'authMsg') c.hidden = true; });
+    msg('');
+    var box = document.createElement('div'); box.className = 'admin-choice'; box.id = 'adminChoice';
+    var h1 = document.createElement('h1'); h1.textContent = 'Welcome back, admin'; box.appendChild(h1);
+    var p = document.createElement('p'); p.className = 'auth-sub'; p.textContent = 'You are signed in as ' + ((user && user.email) || 'an administrator') + '. Where would you like to go?'; box.appendChild(p);
+    var a1 = document.createElement('a'); a1.className = 'btn primary'; a1.href = adminPath; a1.textContent = 'Open the admin panel'; box.appendChild(a1);
+    var a2 = document.createElement('a'); a2.className = 'btn outline'; a2.href = '/'; a2.textContent = 'Stay on the website'; box.appendChild(a2);
+    var more = document.createElement('p'); more.className = 'auth-links';
+    var a3 = document.createElement('a'); a3.href = '/account'; a3.textContent = 'My account'; more.appendChild(a3);
+    var so = document.createElement('button'); so.type = 'button'; so.className = 'linklike'; so.textContent = 'Sign out';
+    so.addEventListener('click', async function () { await api.signOut(); try { localStorage.removeItem('vs.adm'); } catch (e) {} location.replace('/login'); });
+    more.appendChild(so); box.appendChild(more);
+    card.appendChild(box); a1.focus();
+  }
   function codeOf(id) { var c = (($(id || 'code') || {}).value || '').replace(/\D/g, ''); if (c.length !== 6) throw { message: 'Enter the 6-digit code from the email.' }; return c; }
   function cooldown(btn, secs) {
     if (!btn) return; var left = secs; btn.disabled = true;
@@ -172,11 +199,11 @@
   if (page === 'login') {
     if (new URLSearchParams(location.search).get('confirmed') || hashType === 'signup') msg('Email confirmed. You can sign in now.', true);
     if (hashSession && !hashType) msg('Signing you in…', true);
-    session().then(async function (s) { if (s) { await claimReferral(s.user); location.replace(nextUrl()); } });
+    session().then(async function (s) { if (s) await afterLogin(s.user); });
     form(async function () {
       var email = val('email'), pw = $('password').value;
       if (!validEmail(email) || !pw) throw { message: 'Enter your email and password.' };
-      var si = await api.signIn(email, pw); api.track(); await claimReferral(si && si.user); location.replace(nextUrl());
+      var si = await api.signIn(email, pw); api.track(); await afterLogin(si && si.user);
     });
   } else if (page === 'signup') {
     var rc = $('refcode'), sv = savedRef(); if (rc && sv) rc.value = sv.code;
@@ -271,6 +298,13 @@
         api.rpc('my_billing').catch(function () { return null; })
       ]);
       var ent = res[0], prof = res[1], partner = res[2], devices = res[3], bill = res[4];
+      if (prof && prof.is_admin && window.VSAdmin) {
+        window.VSAdmin.check().then(function (r) {
+          if (!r.admin || !r.path) return;
+          var ha = document.querySelector('.acct-head-actions'); if (!ha || ha.querySelector('[data-admin-link]')) return;
+          var al = link(r.path, 'Admin panel', 'btn outline'); al.setAttribute('data-admin-link', ''); ha.insertBefore(al, ha.firstChild);
+        }).catch(function () {});
+      }
       dash.email = u.email || ''; dash.partner = partner; dash.ent = ent; dash.prof = prof; dash.u = u;
       renderPlan(u, ent, prof, bill); renderUsage(ent); renderSteps(ent, devices); renderPartner(partner); renderBilling(u, ent, prof, bill); wireDataButtons();
       var dv = $('acctDevices'); dv.textContent = devices ? (devices.length ? devices.length + (devices.length === 1 ? ' device' : ' devices') : 'None yet. Sign in to the desktop app to register one.') : 'Not available';

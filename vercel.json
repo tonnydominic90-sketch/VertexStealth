@@ -40,7 +40,7 @@
       ]
     },
     {
-      "source": "/admin",
+      "source": "/vx-c9644dbbde18",
       "headers": [
         {
           "key": "X-Robots-Tag",
