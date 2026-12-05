@@ -48,7 +48,7 @@ Open the built-in Fingerprint Check and confirm what the profile reports. Then c
 
 ### Step 6: Log in once and stay in the profile
 
-Sign in to the account inside its own profile and leave the session there. Cookies and logins stay with the profile, so next time you open it you continue where you stopped. Avoid logging into a second account of the same site in that profile.
+Sign in to the account inside its own profile and leave the session there. Cookies and logins stay with the profile (see [how browser cookies keep logins apart](/blog/how-browser-cookies-work-separate-profiles-logins)), so next time you open it you continue where you stopped. Avoid logging into a second account of the same site in that profile.
 
 ### Step 7: Duplicate to scale
 

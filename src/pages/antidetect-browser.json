@@ -16,7 +16,10 @@
     ["How does VertexStealth help me stay private?", "Every profile has its own cookies, storage, proxy and fingerprint settings, so your accounts stay separate. You control what each profile presents and can inspect it with the built-in Fingerprint Check. Use a good proxy, keep the settings consistent and follow each website's rules."],
     ["Which signals can I configure?", "Per profile you can configure the user agent and platform, language, timezone and geolocation, proxy, WebRTC behavior, fonts, display and hardware values, and canvas, audio and WebGL details. Some settings differ between Chrome and Firefox."],
     ["How can I test a profile?", "Use the built-in Fingerprint Check to see what the running browser reports. You can also open outside testers such as BrowserLeaks and iPhey from the app."],
-    ["Which operating systems does it run on?", "VertexStealth is a native Windows 10 and 11 desktop app."],
+    ["Which operating systems does it run on?", "VertexStealth is a native Windows 10 and 11 desktop app, so it runs on a Windows PC or laptop."],
+    ["Is there an antidetect browser for Linux or Mac?", "VertexStealth is a Windows 10 and 11 app and does not currently run on Linux or macOS."],
+    ["Can I download VertexStealth for free?", "Yes. You can download the Windows app and try it free for {{TRIAL}} days. After the trial you need a paid plan to keep using your profiles."],
+    ["Is VertexStealth an undetectable browser?", "No tool can honestly promise to be undetectable. VertexStealth gives you control over each profile's settings and checks to confirm them, but how a website treats a session depends on its own rules and on how well your setup is built."],
     ["Is it allowed to use an antidetect browser?", "Browser profile and fingerprint tools are general-purpose software. How you use them is your responsibility: follow applicable laws and the terms of the sites and platforms you use."]
   ]
 }

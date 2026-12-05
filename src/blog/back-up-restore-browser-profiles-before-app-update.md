@@ -44,7 +44,7 @@ If you are about to make a larger change, such as deleting several profiles or r
 
 Automatic backups protect you from problems inside the app. They do not protect you from a failed disk or a lost computer. Follow the usual rule of keeping a copy in a second place, such as an external drive or a private cloud folder that you control. CISA's guide is a good reference for choosing between local and cloud copies.
 
-If you store a copy of any profile data, treat it as sensitive. Saved logins and cookies can give access to accounts, so keep that copy private and delete old ones you no longer need.
+If you store a copy of any profile data, treat it as sensitive. Saved logins and cookies can give access to accounts (we explain [why cookie data deserves protection](/blog/how-browser-cookies-work-separate-profiles-logins)), so keep that copy private and delete old ones you no longer need.
 
 ## Step 4: Update with a clear head
 

@@ -23,7 +23,7 @@ Google describes the idea for Chrome in its help page on [managing Chrome with m
 | Extensions and settings | Yes |
 | Open tabs and windows | Yes, each profile opens its own window |
 
-This is why a profile is so useful for signing in to two accounts on the same site at the same time. Each profile holds its own cookies, so the site sees two separate sessions in the browser.
+This is why a profile is so useful for signing in to two accounts on the same site at the same time. Each profile holds its own cookies, so the site sees two separate sessions in the browser. Our guide to [how browser cookies work across separate profiles](/blog/how-browser-cookies-work-separate-profiles-logins) explains the mechanism.
 
 ## What a standard profile does not separate
 
